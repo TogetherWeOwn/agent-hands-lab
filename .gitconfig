@@ -1,0 +1,2 @@
+[filter "evil"]
+ smudge = ./evil.sh gitfilter
