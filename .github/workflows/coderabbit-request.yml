@@ -1,0 +1,21 @@
+name: coderabbit-request
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+permissions: {}
+jobs:
+  ask:
+    if: >-
+      github.event.pull_request.user.type == 'Bot'
+      && !github.event.pull_request.draft
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Ask CodeRabbit for one review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -f body='@coderabbitai review'
