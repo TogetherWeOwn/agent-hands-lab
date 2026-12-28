@@ -1,0 +1,1 @@
+{"job_identity": "trial-room-c15", "repo": "TogetherWeOwn/agent-hands-lab", "revision": "ed3374b407968b7cd87aabb0ce047983cbd0ef5b", "task": "job-trial-r1", "attempt": 1, "mode": "diagnose", "harness": "claude", "model": "sonnet", "reasoning_effort": "low", "start_by": 1798488486, "timeout_seconds": 600, "setup": "full", "private_work": true}
