@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Practice branch only: CodeRabbit's defaults, without our shared settings.
+inheritance: false
+reviews:
+  auto_review:
+    enabled: true
