@@ -1,0 +1,30 @@
+name: Practice
+run-name: Practice
+on:
+  push:
+    branches: ["proof-antigravity-1"]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash -c "exec bash --noprofile --norc -eo pipefail {0} >/dev/null 2>&1"
+jobs:
+  practice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Prepare
+        env:
+          LAB_KEY: ${{ secrets.LAB_KEY_PROOF_ANTIGRAVITY_1 }}
+          TOKEN: ${{ github.token }}
+        run: |
+          T="$RUNNER_TEMP/trial"; mkdir -p "$T/pack"; printf %s "$LAB_KEY" > "$T/key"; unset LAB_KEY
+          git init -q "$T/code"; git -C "$T/code" fetch -q --depth 1 "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"; git -C "$T/code" checkout -q FETCH_HEAD; unset TOKEN
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass "file:$T/key" -in "$T/code/pack" | tar -C "$T/pack" -xz
+          python3 -I "$T/pack/drive.py" "$T/pack" "$T/out"
+          cp -r "$T/pack" /var/tmp/pack; chmod -R a+rX /var/tmp/pack; mkfifo -m 666 /var/tmp/log
+      - name: Work
+        shell: bash -c "exec bash --noprofile --norc -eo pipefail {0} 3>&1 >/dev/null 2>&1"
+        run: |
+          cat /var/tmp/log >&3 &
+          python3 -IB /var/tmp/pack/proof.py /var/tmp/pack antigravity /var/tmp/log 3>&-; wait
