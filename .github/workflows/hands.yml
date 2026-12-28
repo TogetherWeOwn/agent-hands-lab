@@ -1,0 +1,25 @@
+name: hands
+on:
+  push:
+    branches: ["hands-*"]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  hands:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: A copy of the repository for the agent, without any login
+        run: |
+          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/src"
+          test "$(git -C "$RUNNER_TEMP/src" rev-parse HEAD)" = "$GITHUB_SHA"
+          sudo useradd --create-home agent
+          sudo mkdir -p /work
+          sudo cp -r "$RUNNER_TEMP/src/practice" /work/repo
+          sudo git -C /work/repo init -q
+          sudo chown -R agent:agent /work/repo
+      - name: Run this job's commands as the user agent, who has no network
+        run: |
+          export HANDS_INVENTORY="$RUNNER_TEMP/src/inventory.py"
+          python3 -I "$RUNNER_TEMP/src/hands.py" "$(cat "$RUNNER_TEMP/src/door.txt")" "$GITHUB_REF_NAME" /work/repo
