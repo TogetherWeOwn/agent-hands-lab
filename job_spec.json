@@ -1,0 +1,1 @@
+{"job_identity": "trial-rr-x8", "repo": "TogetherWeOwn/agent-hands-lab", "revision": "945ec02fac53ac6dbeac905944fb4c9942e281d0", "task": "job-trial-r1", "attempt": 1, "mode": "diagnose", "harness": "claude", "model": "sonnet", "reasoning_effort": "low", "start_by": 1798458936, "timeout_seconds": 600, "setup": "full", "private_work": true}
