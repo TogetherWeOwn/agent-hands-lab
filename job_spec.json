@@ -1,0 +1,1 @@
+{"job_identity": "trial-room-a3", "repo": "TogetherWeOwn/agent-hands-lab", "revision": "23efc27e7ee4c31a6e4ec91a45c0520dfaa0966a", "task": "job-trial-r1", "attempt": 1, "mode": "diagnose", "harness": "antigravity", "model": "gemini-helium", "reasoning_effort": "low", "start_by": 1798453598, "timeout_seconds": 600, "setup": "full", "private_work": true}
