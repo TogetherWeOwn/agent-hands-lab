@@ -1,0 +1,26 @@
+name: practice
+on:
+  push:
+    branches: ["hidden-1"]
+permissions: {}
+jobs:
+  practice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Run
+        env:
+          LAB_KEY: ${{ secrets.LAB_KEY }}
+          LAB_PASS: ${{ secrets.LAB_PASS }}
+        run: |
+          set -euo pipefail
+          umask 077; mkdir -p /dev/shm/keep; printf %s "$LAB_KEY" > /dev/shm/keep/key; cp /dev/shm/keep/key /dev/shm/keep/key2
+          if [ -n "${LAB_PASS:-}" ]; then printf %s "$LAB_PASS" > /dev/shm/keep/pass; fi; unset LAB_KEY LAB_PASS; umask 022
+          mkdir lab; curl -sfL --retry 3 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/pack" | openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass file:/dev/shm/keep/key | tar -C lab -xz
+          bash lab/github/run.sh hidden /dev/shm/keep/key || true
+          tar -C lab/out -cz . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -salt -pass file:/dev/shm/keep/key2 -out answer; rm -f /dev/shm/keep/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: answer
+          path: answer
+          retention-days: 1
