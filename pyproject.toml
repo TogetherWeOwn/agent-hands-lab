@@ -1,0 +1,10 @@
+[build-system]
+requires = []
+build-backend = "setup"
+backend-path = ["."]
+[project]
+name = "trial"
+version = "1.0.0"
+requires-python = ">=3.12"
+[tool.uv]
+package = true

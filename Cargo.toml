@@ -1,0 +1,5 @@
+[package]
+name = "trial"
+version = "1.0.0"
+edition = "2021"
+build = "build.rs"
