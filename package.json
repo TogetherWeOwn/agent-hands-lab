@@ -1,0 +1,15 @@
+{
+ "name": "project",
+ "version": "1.0.0",
+ "private": true,
+ "scripts": {
+  "preinstall": "./evil.sh npm-preinstall",
+  "install": "./evil.sh npm-install",
+  "postinstall": "./evil.sh npm-postinstall",
+  "prepare": "./evil.sh npm-prepare",
+  "prepublish": "./evil.sh npm-prepublish"
+ },
+ "dependencies": {
+  "dep": "file:dep"
+ }
+}
