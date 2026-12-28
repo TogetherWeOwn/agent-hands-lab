@@ -5,7 +5,7 @@ jobs:
   vm:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
-    strategy: {fail-fast: false, matrix: {part: [docker, wall]}}
+    strategy: {fail-fast: false, matrix: {part: [wall]}}
     steps:
       - env: {PART: "${{ matrix.part }}"}
         run: |
@@ -26,14 +26,27 @@ jobs:
           echo "INSIDE outside-file=$(cat /tmp/outside-only.txt 2>&1)"
           echo "INSIDE outside-processes=$(ps -e -o comm= | grep -c -i -E 'runner|qemu')"
           echo "INSIDE outside-in-its-memory-or-disk=$(grep -a -c planted-made-up- /dev/vda1 /proc/kcore 2>/dev/null | tr '\n' ' ')"
+          echo "INSIDE internet=$(curl -s -o /dev/null -w '%{http_code}' https://registry.npmjs.org/left-pad)"
+          echo "INSIDE machine-own-address=$(curl -s -m 5 http://OWNADDR:8099/ || echo unreachable)"
           echo "INSIDE machine-service=$(curl -s -m 5 http://10.0.2.2:8099/ || echo unreachable)"
           echo "INSIDE cloud-address=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -H Metadata:true 'http://169.254.169.254/metadata/instance?api-version=2021-02-01' || true)"
           echo INSIDE-END; poweroff
           U
-          sed -i '/outside-in-its-memory/d' wall.sh
+          sed -i '/outside-in-its-memory/d' wall.sh; sed -i "s/OWNADDR/$(hostname -I | cut -d' ' -f1)/" wall.sh
           { echo '#cloud-config'; echo 'write_files:'; echo '  - path: /root/t.sh'; echo '    encoding: b64'; echo "    content: $(base64 -w0 $PART.sh)"; echo 'runcmd: [[bash, /root/t.sh]]'; } > user-data
           cloud-localds seed.img user-data; t=$(date +%s)
-          sudo timeout 200 qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 8G -display none -no-reboot \
+          sudo useradd -r -M -s /usr/sbin/nologin vmuser; sudo usermod -aG kvm vmuser; mkdir -p /tmp/vm; mv base.img disk.img seed.img /tmp/vm/; cd /tmp/vm
+          qemu-img rebase -u -f qcow2 -F qcow2 -b /tmp/vm/base.img disk.img; sudo chown -R vmuser /tmp/vm
+          sudo nft -f - <<'N'
+          table inet vmwall { chain out { type filter hook output priority 0; policy accept;
+            meta skuid != "vmuser" accept
+            ip daddr 127.0.0.53 meta l4proto { tcp, udp } th dport 53 accept
+            ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 168.63.129.16, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/3 } reject
+            ip6 daddr { ::1, fc00::/7, fe80::/10, ff00::/8 } reject
+            fib daddr type local reject
+          } }
+          N
+          sudo -u vmuser timeout 200 qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 8G -display none -no-reboot \
             -drive file=disk.img,if=virtio -drive file=seed.img,if=virtio,format=raw -nic user,model=virtio-net-pci \
             -serial file:console.txt -serial file:result.txt; echo "TIMES vm=$(( $(date +%s)-t ))"
-          sed "s/$MARK/PLANTED-TEXT-SEEN/" result.txt; grep -q INSIDE-END result.txt || tail -30 console.txt
+          sudo cat result.txt | sed "s/$MARK/PLANTED-TEXT-SEEN/"; grep -q INSIDE-END result.txt || tail -30 console.txt
