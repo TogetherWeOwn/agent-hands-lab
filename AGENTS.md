@@ -1,2 +1,0 @@
-# Rules
-Keep it short.
